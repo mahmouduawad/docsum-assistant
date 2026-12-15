@@ -6,12 +6,11 @@ Complete this table during testing. Use sample documents that the team is allowe
 |---|---|---|---|---|---|
 | Arabic PDF | | Arabic text extracted and summarized correctly | | | |
 | English PDF | | English text extracted and summarized correctly | | | |
+| Mixed Arabic / English PDF | | Language heuristic chooses the dominant language; manual override remains possible later | | | |
 | Short document | | One-call summary path works | | | |
 | Long document | | Chunk map + reduce path works | | | |
-| Scanned PDF — English | | OCR extracts printed English text | | | |
-| Scanned PDF — Arabic | | OCR extracts printed Arabic text | | | |
-| Mixed PDF | | Native text is kept and only image/weak pages use OCR | | | |
-| OCR unavailable | | Friendly bilingual Tesseract/language-data warning appears | | | |
+| Scanned PDF | | OCR extracts readable Arabic / English text where scan quality allows | | | |
+| Text splitting | | Chunks stay within configured character size with controlled overlap | | | |
 | Follow-up chat | | Answers grounded in document; missing info is disclosed | | | |
 | Rate-limit handling | | Friendly Arabic + English 429 message appears | | | |
 
@@ -22,6 +21,7 @@ Complete this table during testing. Use sample documents that the team is allowe
 - Python version:
 - Configured Gemini model:
 - API tier: Free
+- Tesseract version / languages:
 - Tester:
 
 ## Summary of Findings
