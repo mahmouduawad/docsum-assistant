@@ -123,6 +123,28 @@ chunks = split_text(text)
 
 `chunk_size` is measured in characters, not Gemini tokens. Start with 2,000 characters and 200 characters of overlap. Increase chunk size to reduce the number of map requests (useful with strict free-tier rate limits); decrease it if individual chunks are too large or summaries lose local detail. Keep overlap smaller than chunk size. Evaluate settings on both Arabic and English documents before changing the defaults.
 
+## Stage 4 — Prompts and structured output schema
+
+- `src/prompts.py` builds LangChain `ChatPromptTemplate` objects for Arabic (`ar`) and English (`en`).
+- Each language supports `short`, `detailed`, and `key_points` summary styles.
+- Call `get_summary_prompt(language, summary_type)` with the detected or selected output language and the chosen summary style. The required input variable is `document_text`.
+- `src/schemas.py` defines the Pydantic `DocumentSummary` schema with `title`, `language`, `short_summary`, `key_points`, `keywords`, and `document_type`.
+- Field names remain English for predictable Python access; the field values follow the requested output language.
+- The schema is ready for `llm.with_structured_output(DocumentSummary)` in the summarization-chain stage. This stage does not make an API call.
+
+Example:
+
+```python
+from src.prompts import get_summary_prompt
+from src.schemas import DocumentSummary
+
+prompt = get_summary_prompt(language="ar", summary_type="short")
+messages = prompt.format_messages(document_text="هذا مثال لمستند باللغة العربية.")
+
+# In the next stage, the prompt will be connected to Gemini:
+# structured_llm = create_llm().with_structured_output(DocumentSummary)
+```
+
 ## Run local tests
 
 These tests do not call Gemini and do not need a Google API key:

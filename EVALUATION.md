@@ -12,6 +12,8 @@ Complete this table during testing. Use sample documents that the team is allowe
 | Scanned PDF | | OCR extracts readable Arabic / English text where scan quality allows | | | |
 | Text splitting | | Chunks stay within configured character size with controlled overlap | | | |
 | Follow-up chat | | Answers grounded in document; missing info is disclosed | | | |
+| Prompt templates | Arabic and English prompts format correctly for Short, Detailed, and Key Points | | | |
+| Structured summary schema | Valid Arabic / English summary data passes; missing or invalid fields are rejected | | | |
 | Rate-limit handling | | Friendly Arabic + English 429 message appears | | | |
 
 ## Test Environment
