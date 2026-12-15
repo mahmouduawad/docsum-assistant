@@ -245,3 +245,35 @@ See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for a suggested split for a team of 7â€
 ## Evaluation
 
 Record manual test results in [EVALUATION.md](EVALUATION.md), including Arabic and English PDFs, short and long documents, scanned PDFs, chat grounding, and quota handling.
+
+## Stage 7 â€” Streamlit UI
+
+- `app.py` connects the existing PDF loader, language detector, LCEL summarizer, and document chat session without duplicating their backend logic.
+- Upload a PDF in the sidebar, choose `Auto`, `Arabic`, or `English`, select `Short`, `Detailed`, or `Key Points`, then click **Summarize document**.
+- The app writes the uploaded bytes to a temporary PDF path for `load_pdf()` and removes the temporary file afterwards.
+- The structured title, summary, key points, and keywords are displayed, with Arabic text in right-to-left containers.
+- Summary downloads are available as UTF-8 `.txt` and `.md` files.
+- Follow-up questions use `st.chat_input`, `st.chat_message`, and `st.write_stream()`; a new UUID-backed `DocumentChatSession` is created for each successfully summarized document.
+- The UI warns when the chat context was truncated and shows OCR status when Tesseract was used.
+- Chat history and document state are kept in Streamlit session memory only; they are not persisted to a database.
+
+Run the app from the project root:
+
+```bash
+streamlit run app.py
+```
+
+Windows Command Prompt (after activating `.venv`):
+
+```bat
+streamlit run app.py
+```
+
+Stage 7 helper tests:
+
+```bash
+python -m compileall app.py src tests
+python -m pytest tests/test_ui_helpers.py -v
+```
+
+Official Streamlit references: [file uploader](https://docs.streamlit.io/develop/api-reference/widgets/st.file_uploader), [chat input](https://docs.streamlit.io/develop/api-reference/chat/st.chat_input), [chat elements and write_stream](https://docs.streamlit.io/develop/api-reference/chat), and [download button](https://docs.streamlit.io/develop/api-reference/widgets/st.download_button).

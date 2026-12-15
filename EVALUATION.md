@@ -39,3 +39,24 @@ python -m pytest tests/test_chat.py -v
 ```
 
 The chat tests use fake Runnables. They check context truncation, question-language selection, message history across turns, per-document session isolation, history clearing, and the streaming interface.
+
+## Stage 7 — Streamlit UI manual checks
+
+| Test | Expected result | Actual result | Status / Notes |
+|---|---|---|---|
+| Upload valid English PDF | File is accepted and displayed |  |  |
+| Upload valid Arabic PDF | File is accepted and displayed with RTL text |  |  |
+| Select Auto language | Summary language matches detected document language |  |  |
+| Select Arabic / English manually | Summary follows selected output language |  |  |
+| Short PDF | Single-call summary completes |  |  |
+| Long PDF | Map-Reduce summary completes |  |  |
+| Scanned PDF | OCR is attempted on weak pages; OCR status is shown |  |  |
+| Empty/unreadable PDF | Clear bilingual error is shown |  |  |
+| TXT download | File contains title, summary, points, and keywords |  |  |
+| Markdown download | File contains structured headings and bullets |  |  |
+| Follow-up chat | Answer streams into the chat |  |  |
+| Follow-up reference | Assistant uses previous turns in the same document session |  |  |
+| Unsupported question | Assistant says the information is not found in the document |  |  |
+| Replace uploaded PDF | Previous document and chat are cleared |  |  |
+| Long chat context | UI warns when source text has been truncated |  |  |
+| Per-minute / daily quota | Friendly bilingual quota message is shown |  |  |
