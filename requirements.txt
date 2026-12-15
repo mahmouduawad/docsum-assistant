@@ -1,0 +1,24 @@
+# Python 3.11+ is required by the selected current package releases.
+# Versions checked against the package releases available on 2026-12-15.
+
+# LangChain core and integrations
+langchain==1.7.0
+langchain-core==1.9.5
+langchain-community==0.4.2
+langchain-text-splitters==1.2.0
+langchain-google-genai==4.6.0
+
+# Google Gen AI SDK (used by the smoke test to list models)
+google-genai==3.9.0
+
+# Web app and configuration
+streamlit==1.68.0
+python-dotenv==1.2.4
+pydantic==2.14.4
+
+# PDF support
+pypdf==7.2.0
+PyMuPDF==2.2.0
+
+# Tests
+pytest==9.2.0
