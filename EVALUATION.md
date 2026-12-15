@@ -1,33 +1,27 @@
 # Manual Evaluation Log
 
-Complete this table during testing. Use sample documents that the team is allowed to share.
+Record actual results on the team machines. Do not mark a test as passed until it has been run.
 
-| Test case | PDF / sample | Expected result | Actual result | Pass / Fail | Issue / notes |
-|---|---|---|---|---|---|
-| Arabic PDF | | Arabic text extracted and summarized correctly | | | |
-| English PDF | | English text extracted and summarized correctly | | | |
-| Mixed Arabic / English PDF | | Language heuristic chooses the dominant language; manual override remains possible later | | | |
-| Short document | | One-call summary path works | | | |
-| Long document | | Chunk map + reduce path works | | | |
-| Scanned PDF | | OCR extracts readable Arabic / English text where scan quality allows | | | |
-| Text splitting | | Chunks stay within configured character size with controlled overlap | | | |
-| Follow-up chat | | Answers grounded in document; missing info is disclosed | | | |
-| Prompt templates | Arabic and English prompts format correctly for Short, Detailed, and Key Points | | | |
-| Structured summary schema | Valid Arabic / English summary data passes; missing or invalid fields are rejected | | | |
-| Rate-limit handling | | Friendly Arabic + English 429 message appears | | | |
+| Test | Input | Expected result | Actual result | Issues / notes |
+|---|---|---|---|---|
+| Arabic PDF | Native-text Arabic PDF | Readable Arabic text | | |
+| English PDF | Native-text English PDF | Readable English text | | |
+| Short document | Extracted text up to 2,000 characters | One structured LLM call (`method="single"`) | | |
+| Long English document | Extracted text above 2,000 characters | Map batch then structured reduce (`method="map_reduce"`) | | |
+| Long Arabic document | Extracted text above 2,000 characters | Arabic partial summaries and Arabic structured final output | | |
+| Short / detailed / key points | Same PDF with each summary style | Style-specific summary depth and key points | | |
+| Scanned PDF | Image-only Arabic and English pages | OCR text available before splitting | | |
+| Daily quota | Trigger or simulate a daily quota 429 | Bilingual daily-quota message; no repeated retries | | |
+| Per-minute quota | Trigger or simulate a per-minute 429 | Limited exponential-backoff retries, then bilingual message | | |
+| Chat grounding | Ask a question answered by the PDF, then an absent question | Answers from document; says not found for absent information | | |
 
-## Test Environment
+## Stage 5 automated tests
 
-- Date:
-- OS:
-- Python version:
-- Configured Gemini model:
-- API tier: Free
-- Tesseract version / languages:
-- Tester:
+Run without a Gemini API request:
 
-## Summary of Findings
+```bash
+python -m compileall src tests
+python -m pytest tests/test_prompts.py tests/test_prompts_stage5.py tests/test_schemas.py tests/test_summarizer.py -v
+```
 
-- What worked well:
-- Bugs / limitations:
-- Improvements for the next iteration:
+The summarizer tests inject a fake LangChain Runnable. They verify the single-call path, map-reduce path, validation, and quota classification without using the real API.

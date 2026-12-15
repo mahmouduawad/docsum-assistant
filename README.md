@@ -2,7 +2,7 @@
 
 A student project that summarizes Arabic and English PDF documents and supports follow-up questions grounded in the uploaded document.
 
-> **Current checkpoint:** Stage 3 — PDF ingestion with optional OCR, text splitting, and Arabic / English detection. The summarization, structured output, chat, and Streamlit modules will be added in later stages.
+> **Current checkpoint:** Stage 5 — LCEL single-call and Map-Reduce summarization with Gemini structured output. Conversation memory and the Streamlit interface will be added in later stages.
 
 ## Requirements
 
@@ -130,7 +130,7 @@ chunks = split_text(text)
 - Call `get_summary_prompt(language, summary_type)` with the detected or selected output language and the chosen summary style. The required input variable is `document_text`.
 - `src/schemas.py` defines the Pydantic `DocumentSummary` schema with `title`, `language`, `short_summary`, `key_points`, `keywords`, and `document_type`.
 - Field names remain English for predictable Python access; the field values follow the requested output language.
-- The schema is ready for `llm.with_structured_output(DocumentSummary)` in the summarization-chain stage. This stage does not make an API call.
+- Stage 5 connects the schema through `llm.with_structured_output(DocumentSummary, method="json_schema")` for the final structured summary. Stage 4 itself does not make an API call.
 
 Example:
 
@@ -144,6 +144,34 @@ messages = prompt.format_messages(document_text="هذا مثال لمستند ب
 # In the next stage, the prompt will be connected to Gemini:
 # structured_llm = create_llm().with_structured_output(DocumentSummary)
 ```
+
+## Stage 5 — LCEL summarization
+
+- `src/summarizer.py` exposes `summarize_document(document_text, language, summary_type)`.
+- Documents up to the configured `chunk_size` (default 2,000 characters) use one structured LLM call. Longer documents are split using the Stage 3 splitter.
+- The Map step uses a language- and summary-style-specific `ChatPromptTemplate`, a Gemini model with bounded retry, and `StrOutputParser` to produce plain-text partial summaries.
+- The Map chain uses `chain.batch(..., config={"max_concurrency": 2})` by default. The allowed setting is 1–4; keep it low for the Gemini Free Tier. Concurrency limits simultaneous calls, not a guaranteed requests-per-minute schedule.
+- The Reduce step combines numbered partial summaries and calls `llm.with_structured_output(DocumentSummary, method="json_schema")` to return the final Pydantic object.
+- Retry uses exponential backoff with jitter for transient errors and per-minute 429 responses. A detected daily quota error is not retried. `GeminiQuotaError` carries a friendly Arabic + English message for the UI. Google may not always include enough quota metadata to distinguish per-minute from per-day; unknown 429 responses are labeled as unknown.
+
+Example:
+
+```python
+from src.summarizer import summarize_document
+
+result = summarize_document(
+    document_text="Your extracted PDF text here",
+    language="en",
+    summary_type="short",
+)
+
+print(result.method)       # "single" or "map_reduce"
+print(result.chunk_count)  # number of chunks processed
+print(result.summary.title)
+print(result.summary.key_points)
+```
+
+The returned `result.summary` is a validated `DocumentSummary`. The function does not load PDFs itself; call the PDF loader, detect/select the output language, then pass the extracted text into this function.
 
 ## Run local tests
 
