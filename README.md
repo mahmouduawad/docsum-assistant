@@ -2,7 +2,7 @@
 
 A student project that summarizes Arabic and English PDF documents and supports follow-up questions grounded in the uploaded document.
 
-> **Current checkpoint:** Stage 0 project setup and Gemini API smoke test. The Streamlit app and processing modules will be added incrementally in later stages.
+> **Current checkpoint:** Stage 1 — reusable Gemini configuration and LLM factory. The Streamlit app and document-processing modules will be added incrementally in later stages.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ The project uses the Gemini API Free Tier. Free-tier limits vary by model and Go
 **Windows PowerShell**
 
 ```powershell
-py -3.11 -m venv .venv
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -34,14 +34,14 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 **Windows Command Prompt**
 
 ```bat
-py -3.11 -m venv .venv
+py -m venv .venv
 .venv\Scripts\activate.bat
 ```
 
 **macOS / Linux**
 
 ```bash
-python3.11 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
@@ -97,6 +97,13 @@ The script will:
 5. Print a friendly hint for common key, permission, or HTTP 429 quota errors.
 
 If the model is not listed, choose one of the listed `generateContent` models and update `GEMINI_MODEL` in `.env`.
+
+## Gemini configuration (Stage 1)
+
+- `src/config.py` loads `GOOGLE_API_KEY` and `GEMINI_MODEL` from the project `.env` file.
+- `src/llm.py` exposes `create_llm()`, a reusable LangChain `ChatGoogleGenerativeAI` factory.
+- The API key is excluded from the settings object representation and is never printed.
+- `scripts/smoke_test.py` lists models available to the key and uses the same LLM factory for its test request.
 
 ## Architecture Overview (planned)
 
