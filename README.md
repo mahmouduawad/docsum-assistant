@@ -173,6 +173,41 @@ print(result.summary.key_points)
 
 The returned `result.summary` is a validated `DocumentSummary`. The function does not load PDFs itself; call the PDF loader, detect/select the output language, then pass the extracted text into this function.
 
+## Stage 6 — Document chat and conversation history
+
+- `src/chat.py` exposes `DocumentChatSession`, created after the PDF has been summarized. Keep one session object in Streamlit `session_state` for each uploaded document.
+- `build_document_context()` always includes the validated `DocumentSummary` JSON. It also includes the extracted PDF text up to 18,000 characters by default. When the source text is longer, it preserves the beginning and end and inserts a visible marker for the omitted middle.
+- `ChatContext.document_was_truncated` and the bilingual `truncation_notice_ar` / `truncation_notice_en` properties let the UI tell users when context was shortened. The summary is not truncated.
+- `get_chat_prompt()` uses `ChatPromptTemplate` and `MessagesPlaceholder(variable_name="history")`. The assistant is instructed to answer in the latest question's language and to say that information is not found in the document when the supplied context does not support an answer.
+- `DocumentChatSession` wraps the LCEL prompt/model chain with `RunnableWithMessageHistory` and stores messages in `ChatMessageHistory`. Give each uploaded document a unique `session_id`; different session IDs have separate histories.
+- Use `stream_answer(question)` with Streamlit's `st.write_stream()` or iterate over it to render answer chunks as they arrive. Use `ask(question)` for a non-streaming call.
+- Chat history is in memory only. It remains available while the Streamlit session object is retained, but it is not a persistent database and may be lost when the app process restarts.
+
+Example:
+
+```python
+import uuid
+from src.chat import DocumentChatSession
+from src.summarizer import summarize_document
+
+summary_result = summarize_document(
+    document_text=pdf_text,
+    language="en",
+    summary_type="short",
+)
+
+chat = DocumentChatSession(
+    document_text=pdf_text,
+    summary=summary_result.summary,
+    session_id=uuid.uuid4().hex,  # create once per uploaded PDF
+)
+
+for text_chunk in chat.stream_answer("What is the main conclusion?"):
+    print(text_chunk, end="", flush=True)
+```
+
+The project uses `RunnableWithMessageHistory` and `ChatMessageHistory` because they are explicit course requirements. LangChain's newest documentation may recommend newer persistence patterns; keep the project's pinned LangChain versions stable and re-test this interface before upgrading.
+
 ## Run local tests
 
 These tests do not call Gemini and do not need a Google API key:

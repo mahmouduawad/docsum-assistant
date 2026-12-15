@@ -14,6 +14,10 @@ Record actual results on the team machines. Do not mark a test as passed until i
 | Daily quota | Trigger or simulate a daily quota 429 | Bilingual daily-quota message; no repeated retries | | |
 | Per-minute quota | Trigger or simulate a per-minute 429 | Limited exponential-backoff retries, then bilingual message | | |
 | Chat grounding | Ask a question answered by the PDF, then an absent question | Answers from document; says not found for absent information | | |
+| Chat language | Ask once in Arabic and once in English | Answer follows the latest question language | | |
+| Chat session isolation | Upload two different PDFs and ask questions | Each document has separate message history | | |
+| Chat context truncation | Use a document longer than 18,000 characters | Summary retained, beginning/end source excerpts included, bilingual notice shown | | |
+| Chat streaming | Ask a follow-up question | Tokens/chunks are rendered incrementally in Streamlit | | |
 
 ## Stage 5 automated tests
 
@@ -25,3 +29,13 @@ python -m pytest tests/test_prompts.py tests/test_prompts_stage5.py tests/test_s
 ```
 
 The summarizer tests inject a fake LangChain Runnable. They verify the single-call path, map-reduce path, validation, and quota classification without using the real API.
+
+## Stage 6 automated tests
+
+Run without a Gemini API request:
+
+```bash
+python -m pytest tests/test_chat.py -v
+```
+
+The chat tests use fake Runnables. They check context truncation, question-language selection, message history across turns, per-document session isolation, history clearing, and the streaming interface.
